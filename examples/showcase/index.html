@@ -1432,7 +1432,7 @@ rd.applyConfig(nextConfig);</pre>
         });
         const zoomMin = slider(worldBox, {
           id: 'zoom-min',
-          label: 'Zoom floor',
+          label: 'Zoom-out limit (floor)',
           min: 0.5,
           max: 3,
           step: 0.1,
@@ -1450,7 +1450,7 @@ rd.applyConfig(nextConfig);</pre>
         });
         const zoomMax = slider(worldBox, {
           id: 'zoom-max',
-          label: 'Zoom ceiling',
+          label: 'Zoom-in limit (ceiling)',
           min: 1,
           max: 12,
           step: 0.5,
@@ -1465,8 +1465,11 @@ rd.applyConfig(nextConfig);</pre>
         note(
           worldBox,
           'The flat map opens on the whole world, then zooms until both airports are in ' +
-            'view — only then is the route drawn. The floor and ceiling bound that zoom, ' +
-            'as multiples of the world view: 1× is the whole planet.',
+            'view — only then is the route drawn. These limits apply to the route framing: ' +
+            'the floor is the furthest zoom-out (smaller × shows more map); the ceiling is ' +
+            'the furthest zoom-in (larger × shows more detail). Both are multiples of the ' +
+            'whole-world view, where 1× shows the entire planet. Clearing a route returns ' +
+            'to that whole-world view.',
         );
 
         // ── Scene (the options the constructor usually hard-codes) ──────────
