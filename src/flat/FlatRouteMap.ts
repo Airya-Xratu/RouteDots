@@ -569,7 +569,14 @@ export class FlatRouteMap {
   /** Applies new options live (theme/colour pickers, sliders, icon swaps). */
   applyStyle(options: Partial<FlatRouteMapOptions>): void {
     const previous = this.options;
-    this.options = { ...previous, ...options };
+    // RouteDots forwards only changed layers; `undefined` means "unchanged",
+    // not "clear this option". Preserve prior values so unrelated live updates
+    // (for example route styling) don't silently disable hex tiles/surfaces.
+    const definedOptions = Object.fromEntries(
+      Object.entries(options).filter(([, value]) => value !== undefined),
+    ) as Partial<FlatRouteMapOptions>;
+    this.options = { ...previous, ...definedOptions };
+    options = definedOptions;
     const themeName = this.options.theme ?? 'light';
     this.palette = resolvePalette(themeName, this.options.colors);
     this.theme = paletteToFlatTheme(this.palette);
@@ -637,6 +644,18 @@ export class FlatRouteMap {
       if (options.labels !== undefined) this.renderRouteLabels();
       if (options.airports !== undefined) this.renderEndpointMarkers();
     }
+    // Changing route-zoom settings in the showcase must immediately apply the
+    // new bounds to an already-selected route; otherwise the controls appear
+    // inert until the next route change or resize.
+    if (
+      options.zoomToRoute !== undefined ||
+      options.zoomDurationMs !== undefined ||
+      options.minRouteZoom !== undefined ||
+      options.maxRouteZoom !== undefined
+    ) {
+      this.reframe();
+    }
+
     // Label / airport restyles still need the screen-space compensation of the
     // current zoom.
     this.syncOverlayScale();
